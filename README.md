@@ -4,6 +4,10 @@
 
 A small browser-based task list for planning a study session. Add a task, mark it complete, filter the list or remove it. The progress bar tracks completed tasks across filters.
 
+![Study Queue with one of three tasks completed](docs/study-1280.png)
+
+[Mobile screenshot](docs/study-375.png) · [Desktop screenshot](docs/study-1280.png)
+
 ## Try it
 
 From the project root, start the local server.

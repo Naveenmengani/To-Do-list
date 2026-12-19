@@ -16,6 +16,7 @@ def check(browser, width):
     page.reload()
     expect(page.locator("#progress")).to_have_text("1 of 3 done")
     expect(page.get_by_role("checkbox").first).to_be_checked()
+    assert page.locator("#task").evaluate("el => el.clientWidth >= 200")
     page.screenshot(path=f"previews/study-{width}.png", full_page=True)
     page.get_by_role("button", name="Done", exact=True).click()
     expect(page.locator("li")).to_have_count(1)

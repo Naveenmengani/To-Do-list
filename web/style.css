@@ -18,3 +18,10 @@ label{overflow-wrap:anywhere;cursor:pointer}
 input[type=checkbox]{flex:none;width:20px;height:20px;accent-color:#563b88}
 input:checked+span{text-decoration:line-through;color:#777}
 footer,#empty{font-size:14px;color:#666074;margin-top:24px}
+@media (max-width: 440px) {
+  main {margin: 5vh auto}
+  form {flex-direction: column; align-items: stretch}
+  nav {gap: 6px}
+  nav button {flex: 1}
+  li button {padding-inline: 5px}
+}

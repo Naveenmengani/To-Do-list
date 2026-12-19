@@ -1,21 +1,55 @@
 'use strict';
+
+function nextId(used) {
+  let id = 1;
+  while (used.has(id)) id++;
+  return id;
+}
+
 const Tasks = {
-  add(items,text) {
+  add(items, text) {
     text = text.trim();
     if (!text || text.length > 120) return items;
-    const id = items.reduce((max,t) => Math.max(max,t.id),0)+1;
-    return [...items,{id,text,done:false}];
+    const id = nextId(new Set(items.map(task => task.id)));
+    return [...items, {id, text, done: false}];
   },
-  toggle(items,id) { return items.map(t => t.id===id ? {...t,done:!t.done} : t); },
-  remove(items,id) { return items.filter(t=>t.id!==id); },
-  visible(items,filter) { return items.filter(t=>filter==='All' || t.done===(filter==='Done')); },
+
+  toggle(items, id) {
+    return items.map(t => t.id === id ? {...t, done: !t.done} : t);
+  },
+
+  remove(items, id) {
+    return items.filter(t => t.id !== id);
+  },
+
+  visible(items, filter) {
+    return items.filter(t => filter === 'All' || t.done === (filter === 'Done'));
+  },
+
   load(raw) {
+    let saved;
     try {
-      const items = JSON.parse(raw);
-      if (Array.isArray(items)) return items.filter(t=>t && Number.isSafeInteger(t.id) &&
-        typeof t.text==='string' && typeof t.done==='boolean');
-    } catch { /* A corrupted entry should not prevent the app from opening. */ }
-    return [];
+      saved = JSON.parse(raw);
+    } catch {
+      return [];
+    }
+    if (!Array.isArray(saved)) return [];
+    const tasks = saved.filter(t => t && Number.isSafeInteger(t.id) &&
+      typeof t.text === 'string' && typeof t.done === 'boolean');
+
+    // Reserve all original IDs so a repaired entry never takes a later task's ID.
+    const reserved = new Set(tasks.map(t => t.id));
+    const seen = new Set();
+    let spare = 1;
+    return tasks.map(({id, text, done}) => {
+      if (seen.has(id)) {
+        while (reserved.has(spare)) spare++;
+        id = spare++;
+      }
+      seen.add(id);
+      return {id, text, done};
+    });
   }
 };
-if (typeof module!=='undefined') module.exports=Tasks;
+
+if (typeof module !== 'undefined') module.exports = Tasks;

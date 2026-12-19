@@ -24,6 +24,16 @@ def check(browser, width):
     expect(page.locator("li")).to_have_count(0)
     page.get_by_role("button", name="Open", exact=True).click()
     expect(page.locator("li")).to_have_count(2)
+    # Simulate two saved tasks sharing the same ID after an interrupted migration.
+    page.evaluate("""localStorage.setItem('study-queue.v1', JSON.stringify([
+        {id: 1, text: 'Read', done: false}, {id: 1, text: 'Write', done: false}
+    ]))""")
+    page.reload()
+    page.get_by_role("checkbox", name="Read").check()
+    expect(page.get_by_role("checkbox", name="Write")).not_to_be_checked()
+    page.get_by_role("button", name="Remove Read").click()
+    page.reload()
+    expect(page.get_by_role("checkbox", name="Write")).to_have_count(1)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     page.close()

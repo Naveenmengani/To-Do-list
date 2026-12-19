@@ -1,0 +1,42 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run tests
+        run: |
+          node --test tests/tasks.test.js
+      - name: Check desktop and mobile layouts in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser-env"
+          source "$RUNNER_TEMP/browser-env/bin/activate"
+          python -m pip install -q playwright==1.56.0
+          python3 -m http.server 8090 --bind 127.0.0.1 --directory web &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 30 --retry-delay 2 --retry-connrefused \
+            http://127.0.0.1:8090/ -o /dev/null
+          python tests/browser.py
+      - name: Save browser-previews
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-previews
+          path: previews/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save study-queue
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-queue
+          path: web/
+          if-no-files-found: error
+          retention-days: 7
